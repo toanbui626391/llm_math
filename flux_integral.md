@@ -75,7 +75,46 @@ Adding up $(j \cdot n)\, ds$ all around the closed wall gives **$\Phi(\Omega)$**
 
 ---
 
-## 4. Two Concrete Examples (With Real Numbers!)
+## 4. Why Is This Formula True? (Step-by-Step Proof)
+
+You can derive $\Phi(\Omega) = \oint_{\partial \Omega} j \cdot n\, ds$ directly from basic geometry (**Area = base × height**):
+
+### Step 1: Zoom in on one tiny piece of the wall ($ds$)
+Zoom in so close to a tiny piece of the border $\partial \Omega$ that it looks like a **flat straight line** of length $ds$, with outward unit normal $n$ ($\|n\| = 1$). Suppose fluid flows across it with vector $j$, at an angle $\theta$ from $n$.
+
+### Step 2: Watch the fluid for 1 second
+In $1$ second, all the fluid that crosses that tiny wall sweeps out a **slanted box (parallelogram)** of fluid:
+- Its **base** is the tiny wall piece: **$ds$**.
+- Its **slanted side** is the flow vector **$j$** (length $\|j\|$).
+- Its **perpendicular height** (how far straight *out* from the wall the fluid traveled) is:
+  $$\text{height} = \|j\|\cos\theta$$
+
+### Step 3: Compute the amount of fluid that crossed
+In geometry, the area of a parallelogram is **base × perpendicular height** (tilting a box sideways doesn't change its area—only its straight-out height matters):
+
+$$\text{Amount crossing this piece} = \text{height} \times \text{base} = (\|j\|\cos\theta)\, ds$$
+
+Because $n$ is a unit vector ($\|n\| = 1$), the geometric definition of the dot product gives:
+$$j \cdot n = \|j\|\,\underbrace{\|n\|}_{=\,1}\,\cos\theta = \|j\|\cos\theta$$
+
+Substituting this in:
+$$\text{Amount crossing this piece} = (j \cdot n)\, ds$$
+
+*(Notice how the angle rule of $\cos\theta$ automatically handles the sign:*
+- *$0^\circ \le \theta < 90^\circ \implies \cos\theta > 0 \implies$ positive (leaving);*
+- *$\theta = 90^\circ \implies \cos\theta = 0 \implies$ zero (sliding parallel along the wall);*
+- *$90^\circ < \theta \le 180^\circ \implies \cos\theta < 0 \implies$ negative (entering).)*
+
+### Step 4: Add up every piece around the entire closed wall
+Cut the entire closed border $\partial \Omega$ into $N$ tiny pieces $ds_1, ds_2, \dots, ds_N$ and sum them up:
+$$\Phi(\Omega) \approx \sum_{i=1}^{N} (j_i \cdot n_i)\, ds_i$$
+
+Take the limit as the pieces become infinitely small ($N \to \infty$), and the sum becomes the closed integral:
+$$\Phi(\Omega) = \oint_{\partial \Omega} j \cdot n\, ds$$
+
+---
+
+## 5. Two Concrete Examples (With Real Numbers!)
 
 Let's make $\Omega$ a simple **$2\text{ m} \times 2\text{ m}$ square** on the ground, from $x = 0$ to $x = 2$ and $y = 0$ to $y = 2$.
 
@@ -116,7 +155,7 @@ $$\Phi(\Omega) = 4 + 0 + 0 + 0 = +4$$
 
 ---
 
-## 5. What Does the Sign of $\Phi(\Omega)$ Tell You?
+## 6. What Does the Sign of $\Phi(\Omega)$ Tell You?
 
 - **$\Phi(\Omega) > 0$ (Positive):** More stuff is **leaving** than entering → there is a **source** (like a faucet or spring) inside $\Omega$.
 - **$\Phi(\Omega) < 0$ (Negative):** More stuff is **entering** than leaving → there is a **sink** (like a drain) inside $\Omega$.
@@ -124,15 +163,96 @@ $$\Phi(\Omega) = 4 + 0 + 0 + 0 = +4$$
 
 ---
 
-## 6. Why Do We Care About This in AI & Machine Learning?
+## 7. The Divergence Theorem: Connecting the Border to the Inside
 
-You'll see this formula as the **first step** toward two famous ideas in modern generative AI (especially **Diffusion Models** and **Flow Matching**):
+$$\oint_{\partial \Omega} j \cdot n\, ds = \int_{\Omega} \nabla \cdot j\, dA$$
 
-1. **Divergence ($\nabla \cdot j$):** If you shrink the region $\Omega$ down to a single tiny point, the flux per unit volume becomes the **divergence**—telling you whether that exact point is a source or a sink.
-2. **The Continuity Equation:** Instead of water, imagine **probability** flowing around space as a model transforms random noise into an image. Tracking how much probability leaves a region $\Omega$ through its boundary $\partial \Omega$ gives the exact law for how probability density $p(x, t)$ evolves over time!
+> **How to read it out loud:** *"The closed integral over the boundary of Omega of $j$ dot $n$, $ds$, equals the integral over Omega of the divergence of $j$, $dA$."*
+
+### The Big Idea in One Sentence
+> **"Total flow leaving through the outer wall ($\partial \Omega$) equals the sum of all tiny sources and sinks *inside* the region ($\Omega$)."**
+
+### What Is Divergence ($\nabla \cdot j$)?
+Take the operator $\nabla = \left(\frac{\partial}{\partial x},\ \frac{\partial}{\partial y}\right)$ and dot it with the flow vector $j = (j_x, j_y)$:
+
+$$\nabla \cdot j = \frac{\partial j_x}{\partial x} + \frac{\partial j_y}{\partial y}$$
+
+- **Type:** A **scalar** (one number at every point inside $\Omega$).
+- **Meaning:** **Flux per unit area at a single point**:
+  - $\frac{\partial j_x}{\partial x}$ = how much faster flow leaves to the right than enters from the left.
+  - $\frac{\partial j_y}{\partial y}$ = how much faster flow leaves at the top than enters at the bottom.
+  - **$\nabla \cdot j > 0$:** That point is a **source** (flow spreading out).
+  - **$\nabla \cdot j < 0$:** That point is a **sink** (flow squeezing in).
+  - **$\nabla \cdot j = 0$:** Balanced at that point.
+- **$dA$** is a tiny patch of area inside $\Omega$, so $(\nabla \cdot j)\, dA$ is the tiny flux created inside that patch.
+
+### Step-by-Step Proof: Why the Divergence Theorem Is True
+
+The proof has just **two parts**:
+1. Prove it for **one tiny rectangle** of size $\Delta x \times \Delta y$ (area $dA = \Delta x\,\Delta y$).
+2. **Glue millions of tiny rectangles together** to fill $\Omega$ and watch all interior walls cancel out!
 
 ---
 
-## 7. Quick Cheat Sheet
+#### Part 1: Flux of One Tiny Rectangle ($\Delta x \times \Delta y$)
 
-$$\underbrace{\Phi(\Omega)}_{\text{net flow out}} = \underbrace{\oint_{\partial \Omega}}_{\text{sum around closed wall}} \underbrace{(j \cdot n)}_{\text{outward flow speed}} \underbrace{ds}_{\text{tiny piece of wall}}$$
+Take one tiny rectangle with bottom-left corner $(x, y)$, width $\Delta x$, and height $\Delta y$. Its area is $dA = \Delta x\,\Delta y$.
+
+Let's compute the outward flux through its **4 walls** just like we did in Section 5:
+
+1. **Right wall** (at $x + \Delta x$, length $\Delta y$, outward normal $n = (1, 0)$):
+   $$\text{Flux}_{\text{right}} \approx j_x(x + \Delta x,\ y)\,\Delta y$$
+
+2. **Left wall** (at $x$, length $\Delta y$, outward normal $n = (-1, 0)$):
+   $$\text{Flux}_{\text{left}} \approx -j_x(x,\ y)\,\Delta y$$
+
+3. **Combine Right + Left walls** (then multiply and divide by $\Delta x$):
+   $$\text{Flux}_{\text{right}} + \text{Flux}_{\text{left}} \approx \big[j_x(x + \Delta x,\ y) - j_x(x,\ y)\big]\Delta y = \underbrace{\frac{j_x(x + \Delta x,\ y) - j_x(x,\ y)}{\Delta x}}_{\approx \, \frac{\partial j_x}{\partial x}}\,\Delta x\,\Delta y \approx \frac{\partial j_x}{\partial x}\, dA$$
+   *(That fraction is the exact definition of the partial derivative $\frac{\partial j_x}{\partial x}$ when $\Delta x$ is very small!)*
+
+4. **Combine Top + Bottom walls** (exact same logic, using $n = (0, 1)$ at $y + \Delta y$ and $n = (0, -1)$ at $y$):
+   $$\text{Flux}_{\text{top}} + \text{Flux}_{\text{bottom}} \approx \big[j_y(x,\ y + \Delta y) - j_y(x,\ y)\big]\Delta x = \underbrace{\frac{j_y(x,\ y + \Delta y) - j_y(x,\ y)}{\Delta y}}_{\approx \, \frac{\partial j_y}{\partial y}}\,\Delta x\,\Delta y \approx \frac{\partial j_y}{\partial y}\, dA$$
+
+5. **Add all 4 walls of the tiny rectangle together:**
+   $$\Phi(\text{tiny rectangle}) \approx \left(\frac{\partial j_x}{\partial x} + \frac{\partial j_y}{\partial y}\right) dA = (\nabla \cdot j)\, dA$$
+
+So for **one tiny rectangle**, its outward border flux is literally $(\nabla \cdot j)\, dA$!
+
+---
+
+#### Part 2: Tile the Entire Region $\Omega$ (Shared-Wall Cancellation)
+
+1. Fill the entire inside of $\Omega$ with $N$ tiny rectangles $R_1, R_2, \dots, R_N$.
+2. Add up the flux of every tiny rectangle:
+   $$\sum_{k=1}^{N} \Phi(R_k) \approx \sum_{k=1}^{N} (\nabla \cdot j)_k\, dA_k$$
+3. **Simplify the left side:** Look at any **shared interior wall** between two neighboring rectangles. Their outward normals point in exact opposite directions ($n$ and $-n$), so the flow leaving one ($+j \cdot n$) is the exact flow entering the other ($-j \cdot n$). Every interior wall **cancels out completely** ($+x - x = 0$)!
+4. The **only walls that survive** are those on the **outer boundary $\partial \Omega$**:
+   $$\sum_{k=1}^{N} \Phi(R_k) = \oint_{\partial \Omega} j \cdot n\, ds$$
+5. Take the limit as the rectangles become infinitely small ($\Delta x, \Delta y \to 0$): the right-hand sum becomes the integral over $\Omega$, giving:
+   $$\boxed{\oint_{\partial \Omega} j \cdot n\, ds = \int_{\Omega} \nabla \cdot j\, dA}$$
+
+### Quick Verification Using Example B
+Recall Example B above: flow $j = (x, 0)$ on the $2\text{ m} \times 2\text{ m}$ square (area $= 4$).
+- **Left side (border flux):** Adding all 4 walls gave **$+4$**.
+- **Right side (inside divergence):**
+  $$\nabla \cdot j = \frac{\partial (x)}{\partial x} + \frac{\partial (0)}{\partial y} = 1 + 0 = 1$$
+  Integrating $1$ over the square of area $4$:
+  $$\int_{\Omega} 1\, dA = 1 \times 4 = \mathbf{+4}$$
+
+Both sides give the exact same answer: **$+4$**!
+
+---
+
+## 8. Why Do We Care About This in AI & Machine Learning?
+
+You'll see these two formulas as the foundation of modern generative AI (especially **Diffusion Models** and **Flow Matching**):
+
+1. **Divergence ($\nabla \cdot j$):** Measures whether probability mass is spreading out (decreasing density) or concentrating (increasing density) at a specific point $x$.
+2. **The Continuity Equation:** Instead of water, imagine **probability** flowing around space as a model transforms random noise into an image. Applying the Divergence Theorem to probability flow gives the exact law for how probability density $p(x, t)$ evolves over time:
+   $$\frac{\partial p}{\partial t} = -\nabla \cdot (p\, v)$$
+
+---
+
+## 9. Quick Cheat Sheet
+
+$$\underbrace{\Phi(\Omega)}_{\text{net flow out}} = \underbrace{\oint_{\partial \Omega}}_{\text{sum around closed wall}} \underbrace{(j \cdot n)}_{\text{outward flow speed}} \underbrace{ds}_{\text{tiny piece of wall}} = \underbrace{\int_{\Omega}}_{\text{sum over inside area}} \underbrace{(\nabla \cdot j)}_{\text{source/sink at each point}} \underbrace{dA}_{\text{tiny area patch}}$$
