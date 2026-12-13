@@ -1,6 +1,6 @@
-# First-Order Taylor's Theorem (with Lagrange Remainder)
+# First- and Second-Order Taylor's Theorem (with Remainder Bounds)
 
-A beginner-friendly guide to linear approximation, exact error bounds, why the formula is true, and why it matters in machine learning and ODEs.
+A beginner-friendly guide to linear & quadratic approximations, exact error bounds, why the formulas are true, and why they matter in machine learning and ODEs.
 
 ---
 
@@ -109,20 +109,62 @@ Sure enough, the actual error **$0.00517$** sits right inside $[0.00500,\ 0.0055
 
 ---
 
-## 6. Why We Care in Machine Learning, LLMs & ODEs
+## 6. Second-Order Taylor's Theorem (with Error Bound)
 
-1. **Error shrinks as $h^2$ (Big-$O$ notation: $R_1(h) = O(h^2)$):**
-   If you cut the step size $h$ in half, the error drops by **$4\times$**! If $h = 0.01$, then $h^2 = 0.0001$ ($100\times$ smaller than $h$).
-2. **Gradient Descent & Learning Rates ($L$-Smoothness):**
-   When optimizing a loss function $L(\theta)$, a single gradient descent step $\theta - \eta \nabla L(\theta)$ uses this exact formula (in multivariable form). If the curvature ($f''$, or Hessian) is bounded by $M$, the quadratic remainder $\frac{M}{2}\eta^2$ tells you the **maximum safe learning rate $\eta$** before training diverges!
-3. **Euler's Method for ODEs (Diffusion Models & Flow Matching):**
-   Sampling from an ODE takes small steps $x(t + h) \approx x(t) + h\, v(x(t), t)$. This formula proves that each Euler step has a local truncation error of $\frac{h^2}{2} x''(\xi) = O(h^2)$.
+What if a straight-line guess isn't accurate enough? Add one more term—the curvature $\frac{h^2}{2} f''(t)$—to bend your guess into a **parabola**:
+
+$$f(t + h) = \underbrace{f(t) + h f'(t) + \frac{h^2}{2} f''(t)}_{\text{parabola (curved) guess}} + \underbrace{R_2(h)}_{\text{leftover error}}, \qquad |R_2(h)| \le \frac{h^3}{6} \max |f'''|$$
+
+*(for $h > 0$, where $\max |f'''|$ is the largest value of $|f'''(x)|$ on the interval $[t,\ t + h]$).*
+
+> **How to pronounce it:**
+> *"f of t plus h equals f of t, plus h f prime of t, plus h squared over two f double-prime of t, plus the remainder R two of h — where the absolute value of R two of h is less than or equal to h cubed over six times the max of the absolute value of f triple-prime."*
+
+### Intuition: Adding Acceleration
+- **1st-order** ($f(t) + h f'(t)$) uses **position + speed** (a straight line).
+- **2nd-order** ($f(t) + h f'(t) + \frac{h^2}{2} f''(t)$) uses **position + speed + acceleration** (a curved parabola).
+- **Leftover error $R_2(h)$:** Only caused by how fast the acceleration itself changes—the 3rd derivative **$f'''$** (called **jerk** in physics).
+
+### Why Is It True? (Where $\frac{h^3}{6} \max |f'''|$ Comes From)
+1. **Why $6$ in the denominator?** It's **$3! = 3 \times 2 \times 1 = 6$**!
+   Check a simple cubic $f(t) = a t^3$ (where $f'(t) = 3at^2$, $f''(t) = 6at$, $f'''(t) = 6a$):
+   $$f(t + h) = a(t + h)^3 = a t^3 + 3a t^2 h + 3a t h^2 + a h^3 = f(t) + h f'(t) + \frac{h^2}{2!} f''(t) + \frac{h^3}{3!} f'''(t)$$
+   *(Notice the factorial pattern: $1! = 1,\ 2! = 2,\ 3! = 6,\ \dots,\ n!$)*
+
+2. **From Rolle's Theorem to the Error Bound:**
+   Using the exact same Rolle's Theorem proof from Section 4 (with helper function $g(x) = f(t+h) - f(x) - (t+h-x)f'(x) - \frac{(t+h-x)^2}{2}f''(x) - \frac{(t+h-x)^3}{6} M$), all lower terms cancel in $g'(x)$, leaving:
+   $$R_2(h) = \frac{h^3}{6} f'''(\xi) \qquad \text{for some } \xi \in [t,\ t + h]$$
+   Because $|f'''(\xi)|$ cannot exceed the maximum of $|f'''|$ on $[t,\ t + h]$, taking absolute values gives the guaranteed worst-case bound:
+   $$|R_2(h)| = \frac{h^3}{6} |f'''(\xi)| \le \frac{h^3}{6} \max_{\xi \in [t,\ t+h]} |f'''(\xi)|$$
+
+### Concrete Check on $f(t) = e^t$ ($t = 0,\ h = 0.1$)
+- **2nd-order guess:** $1 + 0.1(1) + \frac{(0.1)^2}{2}(1) = 1 + 0.1 + 0.005 = \mathbf{1.10500}$
+- **True value:** $e^{0.1} \approx \mathbf{1.10517}$
+- **Actual error:** $1.10517 - 1.10500 = \mathbf{0.00017}$ *(30× smaller than the 1st-order error $0.00517$!)*
+- **Guaranteed bound:** Since $f'''(x) = e^x \le e^{0.1} \approx 1.105$ on $[0,\ 0.1]$:
+  $$|R_2(0.1)| \le \frac{(0.1)^3}{6} (1.105) \approx \mathbf{0.000184}$$
+  Sure enough, **$0.00017 \le 0.000184$**!
 
 ---
 
-## 7. Quick Cheat Sheet
+## 7. Why We Care in Machine Learning, LLMs & ODEs
 
-$$\underbrace{f(t + h)}_{\text{true next value}} = \underbrace{f(t)}_{\text{current value}} + \underbrace{h f'(t)}_{\text{straight-line step}} + \underbrace{\frac{h^2}{2} f''(\xi)}_{\text{curvature error } R_1(h)}$$
+1. **Rapidly shrinking errors ($O(h^2)$ vs. $O(h^3)$):**
+   - With 1st-order Taylor, halving $h$ cuts the error by **$4\times$** ($2^2$).
+   - With 2nd-order Taylor, halving $h$ cuts the error by **$8\times$** ($2^3$). For $h = 0.01$, $\frac{h^3}{6} \approx 1.7 \times 10^{-7}$ is ~300× smaller than $\frac{h^2}{2} = 5 \times 10^{-5}$.
+2. **Gradient Descent & Learning Rates ($L$-Smoothness):**
+   When optimizing a loss function $L(\theta)$, a single gradient descent step $\theta - \eta \nabla L(\theta)$ uses 1st-order Taylor (in multivariable form). If the curvature ($f''$, or Hessian) is bounded by $M$, the quadratic remainder $\frac{M}{2}\eta^2$ tells you the **maximum safe learning rate $\eta$** before training diverges.
+3. **2nd-Order Optimization (Newton's Method):**
+   Fits the 2nd-order parabola $f(t) + h f'(t) + \frac{h^2}{2} f''(t)$ locally and jumps straight to its minimum ($h = -f'(t)/f''(t)$).
+4. **ODE Solvers in Diffusion Models & Flow Matching:**
+   - **Euler's method** matches 1st-order Taylor → local error $O(h^2)$ per step.
+   - **Higher-order solvers (Heun / RK2 / DPM-Solver)** match 2nd-order Taylor → local error drops to $O(h^3)$ per step, enabling sharp image generation in **10–20 steps** instead of 1,000!
 
-- **If $|f''(x)| \le M$ on $[t, t+h]$**, then you immediately get a guaranteed error bound:
-  $$|R_1(h)| \le \frac{M}{2} h^2$$
+---
+
+## 8. Quick Cheat Sheet
+
+| Order | Approximation | Exact Remainder | Guaranteed Error Bound ($h > 0$) | Halving $h$ cuts error by |
+| :---: | :--- | :---: | :---: | :---: |
+| **1st** *(line)* | $f(t) + h f'(t)$ | $R_1(h) = \frac{h^2}{2} f''(\xi)$ | $|R_1(h)| \le \frac{h^2}{2} \max |f''|$ | **$4\times$** |
+| **2nd** *(parabola)* | $f(t) + h f'(t) + \frac{h^2}{2} f''(t)$ | $R_2(h) = \frac{h^3}{6} f'''(\xi)$ | $|R_2(h)| \le \frac{h^3}{6} \max |f'''|$ | **$8\times$** |
