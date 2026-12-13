@@ -253,6 +253,28 @@ You'll see these two formulas as the foundation of modern generative AI (especia
 
 ---
 
-## 9. Quick Cheat Sheet
+## 9. Summary & Quick Cheat Sheet
 
 $$\underbrace{\Phi(\Omega)}_{\text{net flow out}} = \underbrace{\oint_{\partial \Omega}}_{\text{sum around closed wall}} \underbrace{(j \cdot n)}_{\text{outward flow speed}} \underbrace{ds}_{\text{tiny piece of wall}} = \underbrace{\int_{\Omega}}_{\text{sum over inside area}} \underbrace{(\nabla \cdot j)}_{\text{source/sink at each point}} \underbrace{dA}_{\text{tiny area patch}}$$
+
+### Key Takeaways
+1. **Flux $\Phi(\Omega)$ is a single number (scalar)** measuring the **net amount of flow leaving** a region $\Omega$ (total outflow minus total inflow).
+2. **Only flow crossing the wall counts:** The dot product $j \cdot n = \|j\|\cos\theta$ extracts the straight-outward component:
+   - $\theta < 90^\circ \implies j \cdot n > 0$ *(leaving)*
+   - $\theta = 90^\circ \implies j \cdot n = 0$ *(sliding along the wall)*
+   - $\theta > 90^\circ \implies j \cdot n < 0$ *(entering)*
+3. **The sign of $\Phi(\Omega)$ reveals what's inside:**
+   - **Positive ($> 0$):** Net outflow → **source** inside.
+   - **Negative ($< 0$):** Net inflow → **sink** inside.
+   - **Zero ($= 0$):** Balanced / stable (inflow = outflow).
+4. **Divergence ($\nabla \cdot j = \frac{\partial j_x}{\partial x} + \frac{\partial j_y}{\partial y}$)** is the **flux per unit area at a single point**—telling you whether that exact spot is a tiny source ($>0$) or sink ($<0$).
+5. **Divergence Theorem (Gauss's Theorem):** Because shared interior walls cancel out ($+j \cdot n - j \cdot n = 0$), **counting net flow on the outer border $\partial \Omega$** always equals **summing all tiny sources and sinks inside $\Omega$**.
+
+### Concept Reference Table
+
+| Concept | Formula | Type | One-Line Meaning |
+| :--- | :---: | :---: | :--- |
+| **Flux integral** | $\Phi(\Omega) = \oint_{\partial \Omega} j \cdot n\, ds$ | Scalar | Net flow crossing out of the closed border $\partial \Omega$ |
+| **Outward component** | $j \cdot n = \|j\|\cos\theta$ | Scalar | Speed of flow crossing straight out of the wall |
+| **Divergence** | $\nabla \cdot j = \frac{\partial j_x}{\partial x} + \frac{\partial j_y}{\partial y}$ | Scalar | Source/sink strength (flux per unit area) at a point |
+| **Divergence Theorem** | $\oint_{\partial \Omega} j \cdot n\, ds = \int_{\Omega} \nabla \cdot j\, dA$ | Identity | Outer border flux = sum of all interior sources/sinks |
